@@ -125,7 +125,7 @@ export default function HomeScreen({ navigation }) {
           </View>
         ) : featured.length > 0 ? (
           <View style={styles.featuredSection}>
-            <Text style={[styles.mainTitle, { marginTop: 24 }]}>이달의 추천 도서</Text>
+            <Text style={[styles.mainTitle, { marginTop: 32 }]}>이달의 추천 도서</Text>
             <FlatList
               data={featured}
               keyExtractor={(item) => String(item.id)}
@@ -155,6 +155,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    paddingBottom: 32,
   },
   subTitle: {
     fontSize: 12,
@@ -166,14 +167,14 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     color: '#2B2118',
-    marginTop: 4,
+    marginTop: 6,
   },
   quoteCard: {
     backgroundColor: '#EBE5D8',
-    padding: 20,
+    padding: 24,
     borderRadius: 16,
-    marginTop: 12,
-    marginBottom: 16,
+    marginTop: 16,
+    marginBottom: 22,
   },
   quoteText: {
     fontSize: 16,
@@ -189,9 +190,9 @@ const styles = StyleSheet.create({
   },
   searchBar: {
     backgroundColor: '#EBE5D8',
-    padding: 14,
+    padding: 16,
     borderRadius: 12,
-    marginBottom: 12,
+    marginBottom: 16,
   },
   searchPlaceholder: {
     color: '#8C827A',
@@ -199,15 +200,15 @@ const styles = StyleSheet.create({
   },
   aiBanner: {
     backgroundColor: '#5C3D2E',
-    padding: 16,
+    padding: 20,
     borderRadius: 14,
-    marginBottom: 8,
+    marginBottom: 12,
   },
   aiBannerBadge: {
     color: '#E0A96D',
     fontSize: 11,
     fontWeight: 'bold',
-    marginBottom: 4,
+    marginBottom: 6,
   },
   aiBannerTitle: {
     color: '#FFFFFF',
@@ -216,35 +217,35 @@ const styles = StyleSheet.create({
   },
   featuredLoading: {
     height: COVER_H,
-    marginTop: 24,
-    marginBottom: 20,
+    marginTop: 32,
+    marginBottom: 28,
     justifyContent: 'center',
     alignItems: 'center',
   },
   featuredSection: {
-    marginBottom: 20,
+    marginBottom: 28,
   },
   featuredList: {
-    marginTop: 12,
+    marginTop: 16,
   },
   featuredItem: {
     width: COVER_W,
     marginRight: CARD_GAP,
   },
   featuredTitle: {
-    marginTop: 8,
+    marginTop: 10,
     fontSize: 13,
     fontWeight: '600',
     color: COLORS.textPrimary,
   },
   featuredAuthor: {
-    marginTop: 2,
+    marginTop: 3,
     fontSize: 12,
     color: COLORS.textSecondary,
   },
   loginBanner: {
     backgroundColor: '#EBE5D8',
-    padding: 14,
+    padding: 18,
     borderRadius: 12,
     alignItems: 'center',
   },
