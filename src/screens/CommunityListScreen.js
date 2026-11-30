@@ -5,22 +5,52 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/theme';
 import { CommunityContext } from '../context/CommunityContext';
 import CommunityMap from '../components/CommunityMap';
-import { MY_LOCATION_LABEL, REGION_FILTERS } from '../mocks/communitySample';
+import { CAMPUS_CENTER, MY_LOCATION_LABEL } from '../mocks/communitySample';
 import { formatTimeAgo } from '../utils/timeAgo';
+import { haversineKm, formatDistance } from '../utils/distance';
+
+const SORTS = ['가까운순', '댓글많은순', '최신순'];
+
+const byNewest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
 
 export default function CommunityListScreen({ navigation }) {
-  const { posts } = useContext(CommunityContext);
-  const [region, setRegion] = useState('전체');
+  const { posts, getCommentCount } = useContext(CommunityContext);
+  const [sort, setSort] = useState('가까운순');
 
-  const filtered = useMemo(
-    () => (region === '전체' ? posts : posts.filter((p) => p.region === region)),
-    [posts, region]
-  );
+  // 글별 거리(km). 좌표가 없는 내 글은 null
+  const distances = useMemo(() => {
+    const map = {};
+    posts.forEach((p) => {
+      map[p.id] = p.location ? haversineKm(CAMPUS_CENTER, p.location) : null;
+    });
+    return map;
+  }, [posts]);
 
-  // 지도 핀은 위치가 있는 글만 (새로 쓴 글은 위치 없음)
+  const sorted = useMemo(() => {
+    const list = [...posts];
+    if (sort === '가까운순') {
+      // 좌표 없는 내 글은 맨 위(그 안에서는 최신 우선), 나머지는 가까운 순
+      return list.sort((a, b) => {
+        const da = distances[a.id];
+        const db = distances[b.id];
+        if (da == null && db == null) return byNewest(a, b);
+        if (da == null) return -1;
+        if (db == null) return 1;
+        return da - db;
+      });
+    }
+    if (sort === '댓글많은순') {
+      return list.sort(
+        (a, b) => getCommentCount(b.id) - getCommentCount(a.id) || byNewest(a, b)
+      );
+    }
+    return list.sort(byNewest);
+  }, [posts, sort, distances, getCommentCount]);
+
+  // 지도 핀은 정렬과 무관하게 위치가 있는 전체 글 (새로 쓴 글은 위치 없음)
   const pins = useMemo(
     () =>
-      filtered
+      posts
         .filter((p) => p.location)
         .map((p) => ({
           id: p.id,
@@ -28,7 +58,7 @@ export default function CommunityListScreen({ navigation }) {
           latitude: p.location.latitude,
           longitude: p.location.longitude,
         })),
-    [filtered]
+    [posts]
   );
 
   const renderItem = ({ item }) => (
@@ -38,9 +68,6 @@ export default function CommunityListScreen({ navigation }) {
       onPress={() => navigation.navigate('CommunityPostDetail', { postId: item.id })}
     >
       <View style={styles.metaRow}>
-        <View style={styles.tag}>
-          <Text style={styles.tagText}>{item.region}</Text>
-        </View>
         <Text style={styles.meta}>
           {item.nickname} · {formatTimeAgo(item.createdAt)}
         </Text>
@@ -50,7 +77,10 @@ export default function CommunityListScreen({ navigation }) {
       </Text>
       <View style={styles.commentRow}>
         <Ionicons name="chatbubble-outline" size={14} color={COLORS.textSecondary} />
-        <Text style={styles.meta}> {item.commentCount}</Text>
+        <Text style={styles.meta}> {getCommentCount(item.id)}</Text>
+        {distances[item.id] != null && (
+          <Text style={styles.distance}>{formatDistance(distances[item.id])}</Text>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -65,23 +95,23 @@ export default function CommunityListScreen({ navigation }) {
       <CommunityMap pins={pins} />
 
       <View style={styles.chips}>
-        {REGION_FILTERS.map((r) => (
+        {SORTS.map((s) => (
           <TouchableOpacity
-            key={r}
-            style={[styles.chip, region === r && styles.chipActive]}
-            onPress={() => setRegion(r)}
+            key={s}
+            style={[styles.chip, sort === s && styles.chipActive]}
+            onPress={() => setSort(s)}
           >
-            <Text style={[styles.chipText, region === r && styles.chipTextActive]}>{r}</Text>
+            <Text style={[styles.chipText, sort === s && styles.chipTextActive]}>{s}</Text>
           </TouchableOpacity>
         ))}
       </View>
 
       <FlatList
-        data={filtered}
+        data={sorted}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<Text style={styles.empty}>이 지역에는 아직 글이 없어요.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>아직 글이 없어요.</Text>}
       />
 
       <TouchableOpacity
@@ -131,17 +161,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  tag: {
-    backgroundColor: COLORS.background,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  tagText: { fontSize: 11, color: COLORS.secondary },
   meta: { fontSize: 12, color: COLORS.textSecondary },
+  distance: { marginLeft: 'auto', fontSize: 11, color: COLORS.textSecondary },
   title: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary, lineHeight: 21 },
   commentRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   empty: { textAlign: 'center', color: COLORS.textSecondary, marginTop: 40 },
