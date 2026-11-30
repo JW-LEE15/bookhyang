@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons'; // Ionicons 아이콘 불러오기
 import { COLORS } from '../constants/theme';
@@ -10,12 +10,7 @@ import SearchScreen from '../screens/SearchScreen';
 import MyScreen from '../screens/MyScreen';
 import SettingsScreen from '../screens/SettingsScreens';
 
-// 임시 대체 컴포넌트
-const TempCommunity = () => (
-  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-    <Text>동네 독서 모임 커뮤니티 준비 중</Text>
-  </View>
-);
+import CommunityScreen from '../screens/CommunityScreens';
 
 const Tab = createBottomTabNavigator();
 
@@ -54,7 +49,7 @@ export default function BottomTabNavigator() {
       <Tab.Screen name="검색" component={SearchScreen} />
       <Tab.Screen name="모음집" component={ArchiveScreen} />
       <Tab.Screen name="MY" component={MyScreen} />
-      <Tab.Screen name="커뮤니티" component={TempCommunity} />
+      <Tab.Screen name="커뮤니티" component={CommunityScreen} />
       <Tab.Screen name="설정" component={SettingsScreen} />
     </Tab.Navigator>
   );
