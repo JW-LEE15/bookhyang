@@ -419,9 +419,13 @@ npm start
 
 ## 10. 프로젝트 결과물 및 제출 자료
 
-### 발표자료 또는 포스터
+### 발표자료, 포스터
 
 <img width="1005" height="1565" alt="북향_포스터_최종1" src="https://github.com/user-attachments/assets/4469da01-c123-4418-bd1f-b9c47dfd8de3" />
+
+- **자료명:** 북향_최종발표1
+- **형식:** PPT
+- **자료 링크:** [북향_최종발표1.pptx](https://github.com/user-attachments/files/36017333/_.1.pptx)
 
 ### 프로젝트 결과보고서
 
